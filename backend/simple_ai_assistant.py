@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 # Local Module imports
 from tools import TOOLS, execute_tool_call
 from Utilities.utilities import log
+from memory import list_chats, load_chat, save_chat
 
 
 load_dotenv() #by default looks for .env file
@@ -18,12 +19,13 @@ client = OpenAI(   # if the module is kept empty then it will automatically star
 
 messages = []
 
-messages.append(
-    {
+SYSTEM_PROMPT = {
         "role":"system",
         "content":"You are humble assitant. Resopond within 500 words"
     }
-)
+
+messages.append(SYSTEM_PROMPT)
+chat_file_path = None           # None -> means a new chat that is not saved yet
 
 
 def stream_chat(history):
@@ -101,12 +103,86 @@ def build_tool_calls_payload(tool_calls):
     return payload
 
 
+# Print the saved chats as a numbered list
+def show_chats():
+    chat_number = 1
+    for chat in chats:
+        title = chat["title"]
+        count = chat["count"]
+        updated = chat["updated"]
+
+        print(f"{chat_number}. {title}- {count} messages (last updated: {updated}):")
+        chat_number += 1
+
+
+# Before starting the chat, offer the user to resume the last message
+existing_cahts = list_chats()
+if existing_chats:
+    last_chat = existig_chats[0]
+    answer = input(
+        f"Do you want to resume the last conversation?" 
+        f"({last_chat['summary']})? (y/n): "
+    )
+
+    if answer == y:
+        data = load_chat(last_chat["path"])
+        if data is not None:
+            messages =  data["messages"]
+            chat_file_path = last_chat["path"]
+            print(f"\nResumed {last_chat['title']} ({len(data['messages'])} messages)")
+    else:
+        chat_file_path = None
+
+
 if __name__ == "__main__":
     while True:
         user_input = input("Ravi: ")
 
         if user_input.lower() in ["exit", "bye", "quit"]:
             break
+
+        command = user_input.strip().lower()
+
+        if command == "/new":
+            messages = [SYSTEM_PROMPT]
+            chat_file_path = None
+            print("Started a new chat. The Old one is saved")
+            continue
+        
+        if command == "/chats":
+            chats = list_chats()
+            if chats:
+                show_chats(chats)
+            else:
+                print("No saved chats found.")
+                continue
+
+        if command == "/resume":
+            chats = list_chats()
+            if not chats:
+                print("No saved chats to resume.")
+                continue
+            
+            show_chats(chats)
+            choice = input("Enter the chat number to resume (Press enter to cancel): ")
+            choice = choice.strip()
+
+            if not choice:
+                print("No chat selected. Returning to main menu.")
+                continue
+
+            if not choice.isdigit() or not (1 <= int(choice) <= len(chats)):
+                print("Canceled. Invalid Choice")
+                continue
+
+            picked = chats[int(choice)-1]
+            data = load_chat(picked["path"])
+            if data is not None:
+                messages = [SYSTEM_PROMPT] + data["messages"]
+                chat_file_path = picked["path"]
+                print(f"\nResumed {picked['title']} ({len(data['messages'])} messages)")
+            continue
+
 
         messages.append(
             {
@@ -155,6 +231,7 @@ if __name__ == "__main__":
                 })
 
                 print(f"AI:{fallback}")
+                chat_file_path = save_chat(messages[1:], chat_file_path)
                 continue
 
         except KeyboardInterrupt:
