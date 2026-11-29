@@ -6,15 +6,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-CHAT_FOLDER = os.getenv("CHAT_FOLDER")
+CHAT_FOLDER = os.getenv("CHAT_FOLDER", "saved_chats")
 
 
-
-
-# load one chat. Returns None if 
+# Load one chat file. Returns None if file is missing or corrupted.
 def load_chat(path):
     try:
-        with open(path, "r", encodding="utf-8") as f:
+        with open(path, "r", encoding="utf-8") as f:  # fixed: encodding → encoding
             return json.load(f)
     except Exception as e:
         print(f"Error loading chat from {path}: {e}")
@@ -26,7 +24,7 @@ def list_chats():
     if not os.path.exists(CHAT_FOLDER):
         return []
     
-    chats=[]
+    chats = []
 
     for filename in os.listdir(CHAT_FOLDER):
         if not filename.endswith(".json"):
@@ -42,35 +40,42 @@ def list_chats():
         chats.append({
             "filename": filename,
             "path": path,
-            "summary": data.get("summary", "Untitled"),
-            "timestamp": data.get("timestamp", datetime.fromtimestamp(os.path.getmtime(path)).isoformat()),
+            "title": data.get("title", "Untitled"),
+            "updated": data.get("updated", datetime.fromtimestamp(os.path.getmtime(path)).strftime("%Y-%m-%d %H:%M:%S")),
         })
 
-    # Sort the chats by timestamp, most recent first
-    chats.sort(key=lambda x: x["timestamp"], reverse=True)
+    # Sort the chats by updated timestamp, most recent first
+    chats.sort(key=lambda x: x["updated"], reverse=True)
     return chats
 
-# save a chat. path = none means a brand new chat, so we create a new file name.
-# Returns the path of the saved file
+
+# Save a chat. path=None means a brand new chat — creates a new file.
+# If path is provided, it updates (overwrites) that existing file.
+# Returns the path of the saved file.
 def save_chat(messages, path=None):
     if not os.path.exists(CHAT_FOLDER):
         os.makedirs(CHAT_FOLDER, exist_ok=True)
 
+    # Derive a title from the first user message in the list
+    user_messages = [m for m in messages if m.get("role") == "user"]
+    title = user_messages[0]["content"][:40] if user_messages else "Untitled"
+
+    data = {
+        "title": title,
+        "updated": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "messages": messages
+    }
+
     if path is None:
+        # Brand-new chat: generate a filename from the current timestamp
         fileName = datetime.now().strftime("chat_%Y%m%d_%H%M%S")
         path = os.path.join(CHAT_FOLDER, f"{fileName}.json")
 
-        data = {
-            "title": messages[0]["content"][:40],
-            "updated": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "messages": messages
-        }
-        # write to temporary file first, then replace the real file in one step
-        tmp_path = os.path.join(CHAT_FOLDER, f"temp_{fileName}.json")
-        with open(tmp_path, "w", encodding="utf-8") as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
-        # finally rename the file in one step so the file is never empty
-        os.replace(tmp_path, path)
-        return path
+    # Write to a temp file first, then atomically replace — file is never left empty
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:  # fixed: encodding → encoding
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(tmp_path, path)
+    return path
 
 

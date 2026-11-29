@@ -104,30 +104,26 @@ def build_tool_calls_payload(tool_calls):
 
 
 # Print the saved chats as a numbered list
-def show_chats():
-    chat_number = 1
-    for chat in chats:
-        title = chat["title"]
-        count = chat["count"]
+def show_chats(chats):  # fixed: added chats parameter
+    for chat_number, chat in enumerate(chats, start=1):
+        title   = chat["title"]
         updated = chat["updated"]
-
-        print(f"{chat_number}. {title}- {count} messages (last updated: {updated}):")
-        chat_number += 1
+        print(f"{chat_number}. {title} (last updated: {updated})")
 
 
-# Before starting the chat, offer the user to resume the last message
-existing_cahts = list_chats()
+# Before starting the chat, offer the user to resume the last conversation
+existing_chats = list_chats()  # fixed: typo existing_cahts → existing_chats
 if existing_chats:
-    last_chat = existig_chats[0]
+    last_chat = existing_chats[0]  # fixed: existig_chats → existing_chats
     answer = input(
-        f"Do you want to resume the last conversation?" 
-        f"({last_chat['summary']})? (y/n): "
+        f"Do you want to resume the last conversation? "
+        f"({last_chat['title']})? (y/n): "
     )
 
-    if answer == y:
+    if answer == "y":  # fixed: y → "y" (was NameError: y undefined)
         data = load_chat(last_chat["path"])
         if data is not None:
-            messages =  data["messages"]
+            messages = data["messages"]
             chat_file_path = last_chat["path"]
             print(f"\nResumed {last_chat['title']} ({len(data['messages'])} messages)")
     else:
@@ -272,6 +268,7 @@ def generate_chat_stream(user_message: str):
     Generator that yields tokens in real-time as they stream from the LLM,
     handling any intermediate tool calls (weather, RAG, time) seamlessly.
     """
+    global chat_file_path
     messages.append({"role": "user", "content": user_message})
 
     MAX_STEPS = 5
@@ -315,6 +312,9 @@ def generate_chat_stream(user_message: str):
         # If no tool calls requested, the model is done responding
         if not tool_calls:
             messages.append({"role": "assistant", "content": full_response})
+            # Auto-save chat after every reply (skips system + tool messages)
+            saveable = [m for m in messages if m["role"] in ("user", "assistant")]
+            chat_file_path = save_chat(saveable, chat_file_path)
             return
 
         # Record assistant tool request into conversation history
@@ -336,3 +336,26 @@ def generate_chat_stream(user_message: str):
     fallback = "Sorry, I couldn't finish this within the steps limit."
     messages.append({"role": "assistant", "content": fallback})
     yield fallback
+
+
+# --- [NEW: API helpers for chat session management] ---
+
+def new_chat():
+    """Reset the in-memory session so the next message starts a fresh chat."""
+    global messages, chat_file_path
+    messages = [SYSTEM_PROMPT]
+    chat_file_path = None
+
+
+def resume_chat(path: str, loaded_messages: list):
+    """Load a past chat's messages into the active session."""
+    global messages, chat_file_path
+    messages = [SYSTEM_PROMPT] + [
+        m for m in loaded_messages if m["role"] in ("user", "assistant")
+    ]
+    chat_file_path = path
+
+
+def get_messages_for_api():
+    """Return only user/assistant messages — safe to send to the frontend."""
+    return [m for m in messages if m["role"] in ("user", "assistant")]

@@ -42,7 +42,7 @@ export function ChatMessage (props){  	// this props is an object and it contain
       )}
       
       <div className="chat-message-text">
-        {message}
+        <Markdown>{message}</Markdown>
       </div>
 
       {sender === 'user' && (

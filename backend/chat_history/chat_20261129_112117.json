@@ -1,0 +1,44 @@
+{
+  "title": "hello again",
+  "updated": "2026-11-29 11:23:27",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello again"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! It’s great to hear from you again. How can I assist you today?"
+    },
+    {
+      "role": "user",
+      "content": "What is the leave policy ?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "fc_cf5cfa69-bc96-4097-90aa-06dd468aca57",
+          "type": "function",
+          "function": {
+            "name": "search_knowledge_base",
+            "arguments": "{\"query\":\"leave policy\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": "**Zorvex Technologies – Leave Policy Overview**\n\n---\n\n### 1. Annual Paid Leave  \n- **Entitlement:** 20 days of paid annual leave per calendar year.  \n- **Accrual:** Granted at the start of each year; unused days do **not** carry over to the next year.  \n\n### 2. Casual (Short‑Term) Leave  \n- **Entitlement:** 12 days of casual leave per year.  \n- **Notice:** Must be requested **at least one day in advance** (except for emergencies).  \n- **Carry‑forward:** Casual leave **cannot** be carried forward to the next year.  \n\n### 3. Maternity Leave  \n- **Duration:** Up to **26 weeks** of fully‑paid leave.  \n- **Eligibility:** Available to all eligible employees who meet the company’s standard service‑time requirements.  \n\n### 4. Paternity Leave  \n- **Duration:** **2 weeks** of fully‑paid leave.  \n- **Eligibility:** Granted to fathers (or eligible partners) upon the birth or adoption of a child, subject to standard eligibility criteria.  \n\n### 5. General Guidelines  \n- **Request Process:** All leave requests (annual, casual, maternity, paternity) must be submitted through the company HR portal and approved by the employee’s manager.  \n- **Documentation:** For maternity/paternity leave, appropriate medical or legal documentation must be provided.  \n- **Concurrent Leaves:** Employees cannot combine casual leave with annual leave to extend the total days beyond the allocated amounts.  \n- **Emergency Situations:** In genuine emergencies, casual leave may be taken without the one‑day notice, but the employee should notify their manager as soon as possible.  \n\n### 6. Important Reminders  \n- **No Carry‑Forward:** Both annual and casual leave days reset each calendar year; any unused days are forfeited.  \n- **Paid vs. Unpaid:** The above allocations are **paid** leave. Unpaid leave may be considered on a case‑by‑case basis and requires separate managerial approval.  \n- **Compliance:** All leave must comply with local labor laws and Zorvex’s internal policies; any conflict will be resolved in favor of statutory requirements.  \n\n---\n\n**Quick Reference Table**\n\n| Leave Type | Paid Days | Carry‑Forward | Notice Required |\n|------------|-----------|---------------|-----------------|\n| Annual Leave | 20 days | No | Standard request via HR portal |\n| Casual Leave | 12 days | No | ≥ 1 day in advance (except emergencies) |\n| Maternity Leave | 26 weeks | N/A | Medical certification |\n| Paternity Leave | 2 weeks | N/A | Proof of birth/adoption |\n\nFeel free to let me know if you need details on how to submit a request, eligibility specifics, or any other HR‑related queries!"
+    },
+    {
+      "role": "user",
+      "content": "what is the leave policy ?"
+    },
+    {
+      "role": "assistant",
+      "content": "Sure thing! Here’s a concise snapshot of Zorvex Technologies’ leave policy:\n\n| Leave type | Paid entitlement | Carry‑forward? | Notice needed |\n|------------|------------------|----------------|---------------|\n| **Annual (vacation) leave** | 20 days per calendar year | No – unused days are forfeited at year‑end | Submit request via the HR portal (standard approval workflow) |\n| **Casual (short‑term) leave** | 12 days per year | No | At least **1 day** in advance (emergencies are an exception) |\n| **Maternity leave** | 26 weeks fully paid | N/A | Provide medical certification |\n| **Paternity leave** | 2 weeks fully paid | N/A | Provide proof of birth or adoption |\n\n**Key points to remember**\n\n1. **All leave requests** (annual, casual, maternity, paternity) must be entered in the HR portal and approved by your manager.  \n2. **Documentation** is required for maternity and paternity leave (doctor’s note, birth certificate, etc.).  \n3. **No carry‑forward**: both annual and casual leave reset each calendar year; any unused days are lost.  \n4. **Unpaid leave** can be considered separately, but it needs separate managerial approval and isn’t part of the standard paid allocations.  \n5. The policy complies with local labor laws; if there’s ever a conflict, statutory requirements take precedence.\n\nIf you need help filing a request or have a specific scenario in mind, just let me know!"
+    }
+  ]
+}

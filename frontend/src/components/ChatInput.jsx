@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import './ChatInput.css'
 
-export function ChatInput({ chatMessages, setChatMessages }){
+export function ChatInput({ chatMessages, setChatMessages, onChatSaved }){
     const [inputText, setInputText] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     
@@ -130,6 +130,7 @@ export function ChatInput({ chatMessages, setChatMessages }){
         );
       } finally {
         setIsLoading(false);
+        onChatSaved();   // tell App.jsx to refresh the sidebar (backend auto-saved)
       }
     }
 

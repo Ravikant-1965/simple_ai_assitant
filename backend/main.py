@@ -7,7 +7,8 @@ from pydantic import BaseModel
 # from simple_ai_assistant import get_ai_response
 
 # --- [NEW: Generator for real-time token streaming] ---
-from simple_ai_assistant import generate_chat_stream
+from simple_ai_assistant import generate_chat_stream, new_chat, get_messages_for_api
+from memory import list_chats, load_chat
 
 app = FastAPI()
 
@@ -31,6 +32,9 @@ app.add_middleware(
 class MessageRequest(BaseModel):
     message: str
 
+class ResumeRequest(BaseModel):
+    path: str   # full file path of the chat to resume
+
 # --- [PREVIOUS: Static JSON endpoint that returned all text in one shot] ---
 # @app.post("/api/chat")
 # def chat_endpoint(req: MessageRequest):
@@ -44,3 +48,27 @@ def chat_endpoint(req: MessageRequest):
         generate_chat_stream(req.message),
         media_type="text/plain"
     )
+
+# --- [NEW: Return list of saved chats for the sidebar] ---
+@app.get("/api/chats")
+def chats_endpoint():
+    return list_chats()
+
+# --- [NEW: Start a fresh chat session] ---
+@app.post("/api/new-chat")
+def new_chat_endpoint():
+    new_chat()
+    return {"status": "ok"}
+
+# --- [NEW: Resume a past chat by its file path] ---
+@app.post("/api/resume-chat")
+def resume_chat_endpoint(req: ResumeRequest):
+    data = load_chat(req.path)
+    if data is None:
+        return {"status": "error", "messages": []}
+    # Load messages into the active session
+    from simple_ai_assistant import resume_chat
+    resume_chat(req.path, data["messages"])
+    # Return only user/assistant messages for the frontend to render
+    visible = [m for m in data["messages"] if m["role"] in ("user", "assistant")]
+    return {"status": "ok", "title": data.get("title", ""), "messages": visible}

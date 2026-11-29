@@ -1,51 +1,58 @@
 import { useState } from 'react'
-import './App.css'   // This is a feature of vite, it lets us import any type of file apart from JS files
+import './App.css'
 
-import { ChatInput } from './components/ChatInput'     // named Export
-import ChatMessages from './components/ChatMessages'   // default Export
-
+import { ChatInput } from './components/ChatInput'
+import ChatMessages from './components/ChatMessages'
+import { Sidebar } from './components/Sidebar'
 
 
 function App(){
 
-    const [chatMessages, setChatMessages] = useState([{     // this returns an array with 2 variables, currentValue and function to change the currentValue
-      message: 'Hello There',
-      sender: 'user',
-      id: 'id1'
-    },{
-      message: 'Heyy!! How are you',
-      sender: 'robot',
-      id: 'id2'
-    },{
-      message: 'I am fine',
-      sender: 'user',
-      id: 'id3'
-    },{
-      message: 'Good to hear that',
-      sender: 'robot',
-      id: 'id4'
-    }]);
-    
-    // const [chatMessages, setChatMessages] = array;
-    // const chatMessages = array[0];
-    // const setChatMessages = array[1];
+    const [chatMessages, setChatMessages] = useState([]);
+
+    // Incrementing this number tells the Sidebar to re-fetch the chat list
+    // (after a chat is saved on the backend following each AI reply)
+    const [sidebarRefresh, setSidebarRefresh] = useState(0);
+
+    // Called by Sidebar when user clicks "+ New Chat"
+    function handleNewChat() {
+        setChatMessages([]);
+    }
+
+    // Called by Sidebar when user clicks a saved chat
+    function handleResumeChat(restoredMessages) {
+        setChatMessages(restoredMessages);
+    }
+
+    // Called by ChatInput after each AI reply — refreshes the sidebar list
+    function handleChatSaved() {
+        setSidebarRefresh(prev => prev + 1);
+    }
 
     return (
-      <div className="app-container">
-        <ChatMessages
-          	chatMessages = {chatMessages}
-        />
+        <div className="app-container">
 
-        {/* This calls the component directly (not recommended) */}
-        {/*ChatInput()*/}
+            {/* Left sidebar: chat history */}
+            <Sidebar
+                onNewChat={handleNewChat}
+                onResumeChat={handleResumeChat}
+                refreshTrigger={sidebarRefresh}
+            />
 
-        {/* This is the proper React component usage */}
-        <ChatInput
-          chatMessages = {chatMessages}
-          setChatMessages = {setChatMessages}
-        />
-      </div>
+            {/* Right chat area */}
+            <div className="chat-area">
+                <ChatMessages chatMessages={chatMessages} />
+
+                <ChatInput
+                    chatMessages={chatMessages}
+                    setChatMessages={setChatMessages}
+                    onChatSaved={handleChatSaved}
+                />
+            </div>
+
+        </div>
     )
 }
 
 export default App
+
