@@ -1,17 +1,23 @@
 .chat-message-user{
 	display : flex;
 	justify-content: end;
-	align-items: center;   /* Handles the vertical alignement of the elements in a flexbox */
+	align-items: flex-start;
+}
+
+.chat-message-user .chat-message-text{
+	max-width: 70%;
 }
 
 .chat-message-robot{
 	display: flex;
-
-	align-items: center;  /* To prevent the iamge from stretching */
-
-	max-width: 100%;
+	align-items: flex-start;
+	width: 100%;
 }
 
+.chat-message-robot .chat-message-text{
+	flex-grow: 1;
+	margin-right: 61px; /* aligns right edge with the user's question box */
+}
 
 .chat-message-text{
 	background-color: rgb(238, 238, 238);
@@ -19,7 +25,14 @@
 	border-radius: 10px;
 	margin: 15px 13px;
 	word-break: break-word;
-    flex-grow: 1;             /* lets the bubble fill the available width */
+}
+
+.chat-message-text p{
+	margin: 0;
+}
+
+.chat-message-text p:not(:last-child){
+	margin-bottom: 8px;
 }
 
 .chat-message-profile{
