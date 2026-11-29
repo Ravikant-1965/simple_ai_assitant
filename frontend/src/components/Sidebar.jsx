@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import './Sidebar.css'
 
-export function Sidebar({ onNewChat, onResumeChat, refreshTrigger }) {
+export function Sidebar({ onNewChat, onResumeChat, onChatDeleted, activeChatPath, refreshTrigger }) {
     const [chats, setChats] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [chatToDelete, setChatToDelete] = useState(null);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     // Fetch the saved chat list from backend whenever refreshTrigger changes
     useEffect(() => {
@@ -48,10 +50,34 @@ export function Sidebar({ onNewChat, onResumeChat, refreshTrigger }) {
                     sender: m.role === 'user' ? 'user' : 'robot',
                     id: crypto.randomUUID()
                 }));
-                onResumeChat(restored, data.title);
+                onResumeChat(restored, chat.path);
             }
         } catch (err) {
             console.error('Failed to resume chat:', err);
+        }
+    }
+
+    async function confirmDelete() {
+        if (!chatToDelete) return;
+        setIsDeleting(true);
+        try {
+            const res = await fetch('http://localhost:8000/api/delete-chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ path: chatToDelete.path })
+            });
+            const data = await res.json();
+            if (data.status === 'ok') {
+                if (onChatDeleted) {
+                    onChatDeleted(chatToDelete.path);
+                }
+                await fetchChats();
+            }
+        } catch (err) {
+            console.error('Failed to delete chat:', err);
+        } finally {
+            setIsDeleting(false);
+            setChatToDelete(null);
         }
     }
 
@@ -69,7 +95,7 @@ export function Sidebar({ onNewChat, onResumeChat, refreshTrigger }) {
         <div className="sidebar">
             {/* Header */}
             <div className="sidebar-header">
-                <span className="sidebar-title">💬 Chats</span>
+                <span className="sidebar-title">Chats</span>
             </div>
 
             {/* New Chat button */}
@@ -86,17 +112,69 @@ export function Sidebar({ onNewChat, onResumeChat, refreshTrigger }) {
                 )}
 
                 {chats.map(chat => (
-                    <button
+                    <div
                         key={chat.filename}
-                        className="sidebar-chat-item"
-                        onClick={() => handleResumeChat(chat)}
-                        title={chat.title}
+                        className={`sidebar-chat-row ${activeChatPath === chat.path ? 'active' : ''}`}
                     >
-                        <span className="sidebar-chat-title">{chat.title}</span>
-                        <span className="sidebar-chat-date">{formatDate(chat.updated)}</span>
-                    </button>
+                        <div
+                            className="sidebar-chat-content"
+                            onClick={() => handleResumeChat(chat)}
+                            title={chat.title}
+                        >
+                            <span className="sidebar-chat-title">{chat.title}</span>
+                            <span className="sidebar-chat-date">{formatDate(chat.updated)}</span>
+                        </div>
+
+                        {/* 3 horizontal dots menu button */}
+                        <button
+                            className="sidebar-chat-menu-btn"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setChatToDelete(chat);
+                            }}
+                            title="Delete chat"
+                            aria-label="Delete chat"
+                        >
+                            •••
+                        </button>
+                    </div>
                 ))}
             </div>
+
+            {/* Confirmation Popup Modal */}
+            {chatToDelete && (
+                <div
+                    className="modal-backdrop"
+                    onClick={() => !isDeleting && setChatToDelete(null)}
+                >
+                    <div
+                        className="modal-card"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <h3 className="modal-title">Delete chat?</h3>
+                        <p className="modal-body">
+                            Are you sure you want to delete <strong>"{chatToDelete.title}"</strong>?
+                        </p>
+                        <div className="modal-actions">
+                            <button
+                                className="modal-btn modal-cancel-btn"
+                                disabled={isDeleting}
+                                onClick={() => setChatToDelete(null)}
+                            >
+                                No
+                            </button>
+                            <button
+                                className="modal-btn modal-delete-btn"
+                                disabled={isDeleting}
+                                onClick={confirmDelete}
+                            >
+                                {isDeleting ? "Deleting..." : "Yes"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
+

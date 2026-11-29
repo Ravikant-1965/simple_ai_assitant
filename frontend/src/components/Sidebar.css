@@ -55,23 +55,35 @@
 }
 
 /* Each saved-chat row */
-.sidebar-chat-item {
+.sidebar-chat-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    transition: background-color 0.15s;
+    position: relative;
+}
+
+.sidebar-chat-row:hover {
+    background-color: rgb(230, 230, 230);
+}
+
+.sidebar-chat-row.active {
+    background-color: rgb(220, 220, 220);
+}
+
+/* Left clickable content area */
+.sidebar-chat-content {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    width: 100%;
-    background: none;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 10px;
-    margin-bottom: 4px;
+    flex-grow: 1;
+    padding: 10px 8px 10px 10px;
     cursor: pointer;
-    text-align: left;
-    transition: background-color 0.15s;
-}
-
-.sidebar-chat-item:hover {
-    background-color: rgb(230, 230, 230);
+    overflow: hidden;
 }
 
 .sidebar-chat-title {
@@ -80,7 +92,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 200px;
+    max-width: 160px;
 }
 
 .sidebar-chat-date {
@@ -89,10 +101,124 @@
     margin-top: 3px;
 }
 
+/* 3 horizontal dots button */
+.sidebar-chat-menu-btn {
+    background: none;
+    border: none;
+    color: rgb(120, 120, 120);
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    padding: 6px 8px;
+    margin-right: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.sidebar-chat-row:hover .sidebar-chat-menu-btn {
+    opacity: 1;
+}
+
+.sidebar-chat-menu-btn:hover {
+    background-color: rgb(210, 210, 210);
+    color: rgb(20, 20, 20);
+}
+
 /* Empty state / loading hint */
 .sidebar-hint {
     font-size: 13px;
     color: rgb(160, 160, 160);
     text-align: center;
     margin-top: 20px;
+}
+
+/* Modal overlay & popup */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 24px;
+    width: 90%;
+    max-width: 360px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    animation: modalFadeIn 0.18s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.modal-title {
+    font-size: 17px;
+    font-weight: bold;
+    color: rgb(30, 30, 30);
+    margin-bottom: 10px;
+}
+
+.modal-body {
+    font-size: 14px;
+    color: rgb(80, 80, 80);
+    line-height: 1.4;
+    margin-bottom: 20px;
+    word-break: break-word;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.modal-btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.15s;
+}
+
+.modal-cancel-btn {
+    background-color: rgb(238, 238, 238);
+    color: rgb(50, 50, 50);
+}
+
+.modal-cancel-btn:hover:not(:disabled) {
+    background-color: rgb(222, 222, 222);
+}
+
+.modal-delete-btn {
+    background-color: rgb(220, 53, 69);
+    color: white;
+}
+
+.modal-delete-btn:hover:not(:disabled) {
+    background-color: rgb(187, 45, 59);
+}
+
+.modal-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }

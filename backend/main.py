@@ -7,8 +7,8 @@ from pydantic import BaseModel
 # from simple_ai_assistant import get_ai_response
 
 # --- [NEW: Generator for real-time token streaming] ---
-from simple_ai_assistant import generate_chat_stream, new_chat, get_messages_for_api
-from memory import list_chats, load_chat
+from simple_ai_assistant import generate_chat_stream, new_chat, get_messages_for_api, get_current_chat_path
+from memory import list_chats, load_chat, delete_chat
 
 app = FastAPI()
 
@@ -34,6 +34,9 @@ class MessageRequest(BaseModel):
 
 class ResumeRequest(BaseModel):
     path: str   # full file path of the chat to resume
+
+class DeleteRequest(BaseModel):
+    path: str   # full file path of the chat to delete
 
 # --- [PREVIOUS: Static JSON endpoint that returned all text in one shot] ---
 # @app.post("/api/chat")
@@ -72,3 +75,11 @@ def resume_chat_endpoint(req: ResumeRequest):
     # Return only user/assistant messages for the frontend to render
     visible = [m for m in data["messages"] if m["role"] in ("user", "assistant")]
     return {"status": "ok", "title": data.get("title", ""), "messages": visible}
+
+# --- [NEW: Delete a saved chat] ---
+@app.post("/api/delete-chat")
+def delete_chat_endpoint(req: DeleteRequest):
+    if get_current_chat_path() == req.path:
+        new_chat()
+    success = delete_chat(req.path)
+    return {"status": "ok" if success else "error"}

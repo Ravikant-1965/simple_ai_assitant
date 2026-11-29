@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 # Local Module imports
 from tools import TOOLS, execute_tool_call
 from Utilities.utilities import log
-from memory import list_chats, load_chat, save_chat
+from memory import list_chats, load_chat, save_chat, delete_chat
 
 
 load_dotenv() #by default looks for .env file
@@ -111,26 +111,30 @@ def show_chats(chats):  # fixed: added chats parameter
         print(f"{chat_number}. {title} (last updated: {updated})")
 
 
-# Before starting the chat, offer the user to resume the last conversation
-existing_chats = list_chats()  # fixed: typo existing_cahts → existing_chats
-if existing_chats:
-    last_chat = existing_chats[0]  # fixed: existig_chats → existing_chats
-    answer = input(
-        f"Do you want to resume the last conversation? "
-        f"({last_chat['title']})? (y/n): "
-    )
-
-    if answer == "y":  # fixed: y → "y" (was NameError: y undefined)
-        data = load_chat(last_chat["path"])
-        if data is not None:
-            messages = data["messages"]
-            chat_file_path = last_chat["path"]
-            print(f"\nResumed {last_chat['title']} ({len(data['messages'])} messages)")
-    else:
-        chat_file_path = None
-
 
 if __name__ == "__main__":
+
+
+    # Before starting the chat, offer the user to resume the last conversation
+    existing_chats = list_chats()  # fixed: typo existing_cahts → existing_chats
+    if existing_chats:
+        last_chat = existing_chats[0]  # fixed: existig_chats → existing_chats
+        answer = input(
+            f"Do you want to resume the last conversation? "
+            f"({last_chat['title']})? (y/n): "
+        )
+
+        if answer == "y":  # fixed: y → "y" (was NameError: y undefined)
+            data = load_chat(last_chat["path"])
+            if data is not None:
+                messages = data["messages"]
+                chat_file_path = last_chat["path"]
+                print(f"\nResumed {last_chat['title']} ({len(data['messages'])} messages)")
+        else:
+            chat_file_path = None
+
+
+
     while True:
         user_input = input("Ravi: ")
 
@@ -177,6 +181,36 @@ if __name__ == "__main__":
                 messages = [SYSTEM_PROMPT] + data["messages"]
                 chat_file_path = picked["path"]
                 print(f"\nResumed {picked['title']} ({len(data['messages'])} messages)")
+            continue
+
+
+        if command == "/delete":
+            chats = list_chats()
+            if not chats:
+                print("No saved chats found.")
+                continue
+
+            show_chats(chats)  # Displays: 1. Hello AI, 2. Weather query...
+            
+            toDel = input("Enter chat number to delete: ").strip()
+            if not toDel:
+                print("No chat selected.")
+                continue
+
+            if toDel.isdigit():
+                index = int(toDel) - 1
+                if 0 <= index < len(chats):
+                    # The user typed a number, but Python gets the path from the list!
+                    picked = chats[index]
+                    if picked["path"] == chat_file_path:
+                        chat_file_path = None
+                        messages = [SYSTEM_PROMPT]  # Reset the context  
+                    delete_chat(picked["path"])
+                    print(f"Chat '{picked['title']}' deleted successfully.")
+                else:
+                    print("Invalid chat number.")
+            else:
+                print("Invalid input. Please enter a valid number.")
             continue
 
 
@@ -359,3 +393,8 @@ def resume_chat(path: str, loaded_messages: list):
 def get_messages_for_api():
     """Return only user/assistant messages — safe to send to the frontend."""
     return [m for m in messages if m["role"] in ("user", "assistant")]
+
+
+def get_current_chat_path():
+    """Return the active chat's file path."""
+    return chat_file_path
