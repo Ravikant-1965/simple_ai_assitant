@@ -370,7 +370,3 @@ You don't need to touch `simple_ai_assistant.py` or `main.py` to add capabilitie
 | **Embeddings** | `sentence-transformers` (`nomic-ai/nomic-embed-text-v1.5`) |
 | **Vector Database** | ChromaDB (`PersistentClient`, HNSW Cosine Similarity) |
 | **Persistence** | Atomic local JSON files (`os.replace`) |
-
----
-
-*Inspired by [MAZHARMIK/python-ai-agent-ollama](https://github.com/MAZHARMIK/python-ai-agent-ollama), evolved into a full-stack Agentic RAG pipeline with Groq, local Sentence-Transformers, ChromaDB, FastAPI, and React.*
