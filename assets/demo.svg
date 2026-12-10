@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" width="880" height="440" role="img" aria-label="Agentic RAG Assistant Demo Animation">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#161b22"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#198754"/>
+      <stop offset="100%" stop-color="#2ea043"/>
+    </linearGradient>
+    <style>
+      .title-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; fill: #8b949e; font-weight: 600; }
+      .badge-text { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; fill: #e6edf3; font-weight: 600; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13.5px; }
+      .prompt { fill: #3fb950; font-weight: 700; }
+      .user-txt { fill: #f0f6fc; }
+      .log-txt { fill: #8b949e; font-size: 12.5px; }
+      .tool-txt { fill: #79c0ff; font-size: 12.5px; }
+      .ai-label { fill: #2ea043; font-weight: 700; }
+      .ai-txt { fill: #e6edf3; }
+      .cite-txt { fill: #d2a8ff; font-weight: 600; }
+      .save-txt { fill: #56d364; font-size: 12px; }
+      .sidebar-h { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; fill: #e6edf3; font-weight: 700; }
+      .sidebar-item { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11.5px; fill: #c9d1d9; }
+      .sidebar-sub { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 10px; fill: #8b949e; }
+
+      /* 14s Looping Video Timeline */
+      @keyframes fadeStep1 {
+        0%, 6% { opacity: 0; transform: translateY(4px); }
+        10%, 92% { opacity: 1; transform: translateY(0); }
+        96%, 100% { opacity: 0; }
+      }
+      @keyframes fadeStep2 {
+        0%, 18% { opacity: 0; transform: translateY(4px); }
+        22%, 92% { opacity: 1; transform: translateY(0); }
+        96%, 100% { opacity: 0; }
+      }
+      @keyframes fadeStep3 {
+        0%, 30% { opacity: 0; transform: translateY(4px); }
+        34%, 92% { opacity: 1; transform: translateY(0); }
+        96%, 100% { opacity: 0; }
+      }
+      @keyframes fadeStep4 {
+        0%, 44% { opacity: 0; transform: translateY(4px); }
+        48%, 92% { opacity: 1; transform: translateY(0); }
+        96%, 100% { opacity: 0; }
+      }
+      @keyframes fadeStep5 {
+        0%, 56% { opacity: 0; transform: translateY(4px); }
+        60%, 92% { opacity: 1; transform: translateY(0); }
+        96%, 100% { opacity: 0; }
+      }
+      @keyframes fadeStep6 {
+        0%, 68% { opacity: 0; transform: translateY(4px); }
+        72%, 92% { opacity: 1; transform: translateY(0); }
+        96%, 100% { opacity: 0; }
+      }
+      @keyframes fadeStep7 {
+        0%, 78% { opacity: 0; transform: translateY(4px); }
+        82%, 92% { opacity: 1; transform: translateY(0); }
+        96%, 100% { opacity: 0; }
+      }
+      @keyframes progressRun {
+        0% { width: 0px; }
+        94% { width: 840px; }
+        100% { width: 840px; }
+      }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+
+      .s1 { animation: fadeStep1 14s infinite; }
+      .s2 { animation: fadeStep2 14s infinite; }
+      .s3 { animation: fadeStep3 14s infinite; }
+      .s4 { animation: fadeStep4 14s infinite; }
+      .s5 { animation: fadeStep5 14s infinite; }
+      .s6 { animation: fadeStep6 14s infinite; }
+      .s7 { animation: fadeStep7 14s infinite; }
+      .progress-bar { animation: progressRun 14s linear infinite; }
+      .live-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <!-- Outer Window Frame -->
+  <rect x="2" y="2" width="876" height="436" rx="14" fill="url(#bgGrad)" stroke="#30363d" stroke-width="2"/>
+
+  <!-- Top Title Bar -->
+  <rect x="2" y="2" width="876" height="40" rx="14" fill="#161b22"/>
+  <rect x="2" y="28" width="876" height="14" fill="#161b22"/>
+  <line x1="2" y1="42" x2="878" y2="42" stroke="#30363d" stroke-width="1"/>
+
+  <!-- macOS Traffic Lights -->
+  <circle cx="24" cy="22" r="6" fill="#ff5f56"/>
+  <circle cx="44" cy="22" r="6" fill="#ffbd2e"/>
+  <circle cx="64" cy="22" r="6" fill="#27c93f"/>
+
+  <text x="440" y="26" text-anchor="middle" class="title-text">Agentic RAG Pipeline &amp; AI Assistant — Live Execution Flow</text>
+
+  <!-- Live Status Pill -->
+  <rect x="748" y="11" width="114" height="22" rx="11" fill="#1f2937" stroke="#2ea043" stroke-width="1"/>
+  <circle cx="763" cy="22" r="4" fill="#3fb950" class="live-dot"/>
+  <text x="774" y="26" class="badge-text">Groq + Chroma</text>
+
+  <!-- Left Sidebar Mock (React UI History) -->
+  <rect x="14" y="54" width="190" height="354" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="28" y="78" class="sidebar-h">Chats</text>
+  <line x1="14" y1="88" x2="204" y2="88" stroke="#30363d" stroke-width="1"/>
+
+  <rect x="26" y="98" width="166" height="30" rx="7" fill="url(#accentGrad)"/>
+  <text x="109" y="117" text-anchor="middle" class="badge-text">+ New Chat</text>
+
+  <!-- Active chat item -->
+  <rect x="24" y="140" width="170" height="44" rx="6" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+  <text x="34" y="159" class="sidebar-item">Paternity leave &amp; weather</text>
+  <text x="34" y="175" class="sidebar-sub">Just now  •  •••</text>
+
+  <!-- Past chat items -->
+  <text x="34" y="206" class="sidebar-item">INC-4021 root cause</text>
+  <text x="34" y="221" class="sidebar-sub">Nov 29, 12:29  •  •••</text>
+
+  <text x="34" y="252" class="sidebar-item">Travel daily allowance</text>
+  <text x="34" y="267" class="sidebar-sub">Nov 29, 11:21  •  •••</text>
+
+  <!-- Architecture pills in sidebar footer -->
+  <line x1="24" y1="320" x2="194" y2="320" stroke="#30363d" stroke-width="1"/>
+  <text x="28" y="340" class="sidebar-sub">STACK ACTIVE</text>
+  <rect x="26" y="350" width="80" height="20" rx="5" fill="#1f2937"/>
+  <text x="66" y="364" text-anchor="middle" class="sidebar-sub" style="fill:#79c0ff">FastAPI :8000</text>
+  <rect x="112" y="350" width="80" height="20" rx="5" fill="#1f2937"/>
+  <text x="152" y="364" text-anchor="middle" class="sidebar-sub" style="fill:#56d364">React :5173</text>
+  <rect x="26" y="376" width="166" height="20" rx="5" fill="#1f2937"/>
+  <text x="109" y="390" text-anchor="middle" class="sidebar-sub" style="fill:#d2a8ff">ChromaDB + nomic-embed</text>
+
+  <!-- Main Chat / Execution Stream Panel -->
+  <rect x="216" y="54" width="650" height="354" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+
+  <!-- Step 1: User Prompt -->
+  <g class="s1">
+    <rect x="232" y="70" width="618" height="38" rx="8" fill="#1c2128" stroke="#30363d"/>
+    <text x="246" y="94" class="mono prompt">User:</text>
+    <text x="296" y="94" class="mono user-txt">What is the paternity leave policy &amp; weather in Bangalore?</text>
+  </g>
+
+  <!-- Step 2: Agent Step 1 Tool Decision -->
+  <g class="s2">
+    <text x="236" y="134" class="mono log-txt">LOG: Step 1/5 — Groq LLM requested 2 parallel tool calls:</text>
+    <text x="246" y="156" class="mono tool-txt">↳ search_knowledge_base(query="paternity leave policy")</text>
+    <text x="246" y="176" class="mono tool-txt">↳ get_city_weather(city="Bangalore")</text>
+  </g>
+
+  <!-- Step 3: ChromaDB + API Execution -->
+  <g class="s3">
+    <text x="236" y="206" class="mono log-txt">LOG: ChromaDB HNSW search → 0.87 match [leave_policy.txt #0]</text>
+    <text x="236" y="226" class="mono log-txt">LOG: wttr.in API returned → "Bangalore: ⛅ +26°C"</text>
+  </g>
+
+  <!-- Step 4: Streaming Response Starts -->
+  <g class="s4">
+    <rect x="232" y="244" width="618" height="108" rx="8" fill="#161b22" stroke="#2ea043" stroke-width="1"/>
+    <text x="246" y="268" class="mono ai-label">AI (Streaming):</text>
+    <text x="380" y="268" class="mono ai-txt">Employees are entitled to </text>
+    <text x="588" y="268" class="mono cite-txt">2 weeks of fully paid</text>
+  </g>
+
+  <!-- Step 5: Streamed Line 2 with Citation -->
+  <g class="s5">
+    <text x="246" y="292" class="mono cite-txt">paternity leave</text>
+    <text x="368" y="292" class="mono ai-txt"> as per </text>
+    <text x="424" y="292" class="mono cite-txt">[leave_policy.txt #0]</text>
+    <text x="606" y="292" class="mono ai-txt">.</text>
+  </g>
+
+  <!-- Step 6: Streamed Line 3 Weather -->
+  <g class="s6">
+    <text x="246" y="318" class="mono ai-txt">Current weather in Bangalore is </text>
+    <text x="506" y="318" class="mono tool-txt">⛅ +26°C</text>
+    <text x="580" y="318" class="mono ai-txt">.</text>
+  </g>
+
+  <!-- Step 7: Atomic Persistence Confirmed -->
+  <g class="s7">
+    <text x="236" y="382" class="mono save-txt">✓ Atomically saved to backend/chat_history/chat_20261210_084012.json (os.replace)</text>
+  </g>
+
+  <!-- Bottom Video Progress Bar -->
+  <rect x="20" y="420" width="840" height="5" rx="2.5" fill="#21262d"/>
+  <rect x="20" y="420" width="0" height="5" rx="2.5" fill="url(#accentGrad)" class="progress-bar"/>
+</svg>
