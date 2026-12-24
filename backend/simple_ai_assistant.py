@@ -1,11 +1,15 @@
 #standard library Imports
 import os
+import atexit
 from types import SimpleNamespace
+
 # Third party imports
 from openai import OpenAI
 from dotenv import load_dotenv
+
 # Local Module imports
-from tools import TOOLS, execute_tool_call
+import mcp_client
+from tools import TOOLS as LOCAL_TOOLS, execute_tool_call as run_local_tools
 from Utilities.utilities import log
 from memory import list_chats, load_chat, save_chat, delete_chat
 
@@ -16,6 +20,17 @@ client = OpenAI(   # if the module is kept empty then it will automatically star
     base_url=os.getenv("BASE_URL"),  # here we specidied to call OLLAMA model
     api_key=os.getenv("API_KEY"),
 )
+
+
+
+# connect the mcp server and shutdown server when main script exits
+# this ensures a graceful shutdown of the MCP server process.
+mcp_client.start()
+atexit.register(mcp_client.stop)
+
+# combine the local tools with mcp tools
+TOOLS = LOCAL_TOOLS + mcp_client.TOOLS
+
 
 messages = []
 
@@ -103,6 +118,20 @@ def build_tool_calls_payload(tool_calls):
     return payload
 
 
+# The router :- It decides where the tool call goes -> local_tool or mcp_tool
+def handle_local_tool_call(tool_call):
+    """
+    run local tool calls or mcp tool call based on the tool name
+    if the tool name is found in the mcp_client.NAMES, it will call the mcp tool
+    else it will call the local tool
+    """
+    if tool_call.function.name in mcp_client.NAMES:
+        return mcp_client.run_tool(tool_call)
+    
+    return run_local_tools(tool_call)
+
+
+
 # Print the saved chats as a numbered list
 def show_chats(chats):  # fixed: added chats parameter
     for chat_number, chat in enumerate(chats, start=1):
@@ -127,7 +156,8 @@ if __name__ == "__main__":
         if answer == "y":  # fixed: y → "y" (was NameError: y undefined)
             data = load_chat(last_chat["path"])
             if data is not None:
-                messages = data["messages"]
+                # messages = data["messages"]  # <-- [PREVIOUS]: dropped SYSTEM_PROMPT on startup resume
+                messages = [SYSTEM_PROMPT] + data["messages"]
                 chat_file_path = last_chat["path"]
                 print(f"\nResumed {last_chat['title']} ({len(data['messages'])} messages)")
         else:
@@ -244,7 +274,7 @@ if __name__ == "__main__":
 
                 for tool_call in tool_calls:
 
-                    result = execute_tool_call(tool_call)
+                    result = handle_local_tool_call(tool_call)
 
                     messages.append(
                         {
@@ -288,7 +318,8 @@ def get_ai_response(user_message: str) -> str:
         })
 
         for tool_call in tool_calls:
-            result = execute_tool_call(tool_call)
+            # result = execute_tool_call(tool_call)  # <-- [PREVIOUS]: execute_tool_call was aliased to run_local_tools
+            result = handle_local_tool_call(tool_call)
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
@@ -360,7 +391,8 @@ def generate_chat_stream(user_message: str):
 
         # Execute each requested tool call and add results back to messages
         for tool_call in tool_calls:
-            result = execute_tool_call(tool_call)
+            # result = execute_tool_call(tool_call)  # <-- [PREVIOUS]: execute_tool_call was aliased to run_local_tools
+            result = handle_local_tool_call(tool_call)
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,

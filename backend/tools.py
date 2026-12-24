@@ -6,8 +6,11 @@ from rag import search
 
 # 1. Actual Python function definition
 # This is the real code that runs locally on our machine when called.
-def get_current_time():
-    return datetime.now().strftime("%Y %m %d %H %M %S")
+
+# now get_current_time is not used here as utilities.py MCP server runs it.
+# get_city_weather stays active locally until weather_server.py is wired into mcp_client.py.
+# def get_current_time():
+#     return datetime.now().strftime("%Y %m %d %H %M %S")
 
 def get_city_weather(city):
     url = f"https://wttr.in/{city}?format=3"
@@ -44,17 +47,17 @@ def search_knowledge_base(query):
 #   - What each tool does (description) -> The LLM uses this to decide WHEN to call the tool
 #   - What inputs/parameters the tool expects (parameters schema)
 TOOLS = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_current_time",
-            "description": "Get current time and date",
-            "parameters": {
-                "type": "object",
-                "properties": {},  # Empty because get_current_time takes no arguments
-            },
-        }
-    },
+    # {
+    #     "type": "function",
+    #     "function": {
+    #         "name": "get_current_time",
+    #         "description": "Get current time and date",
+    #         "parameters": {
+    #             "type": "object",
+    #             "properties": {},  # Empty because get_current_time takes no arguments
+    #         },
+    #     }
+    # },
     {
         "type": "function",
         "function": {
@@ -99,7 +102,7 @@ TOOLS = [
 # In Python, you cannot call a string directly like "get_current_time"().
 # This dictionary maps the string name to the actual Python function reference.
 FUNCTION_NAME_TO_FUNCTION_MAP = {
-    "get_current_time": get_current_time,
+    # "get_current_time": get_current_time,
     "get_city_weather": get_city_weather,
     "search_knowledge_base" : search_knowledge_base,
 }
